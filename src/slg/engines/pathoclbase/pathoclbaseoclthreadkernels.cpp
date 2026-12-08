@@ -182,6 +182,7 @@ string PathOCLBaseOCLRenderThread::GetKernelSources() {
 			slg::ocl::KernelSource_materialdefs_funcs_clearvol <<
 			slg::ocl::KernelSource_materialdefs_funcs_cloth <<
 			slg::ocl::KernelSource_materialdefs_funcs_disney <<
+			slg::ocl::KernelSource_materialdefs_funcs_openpbr <<
 			slg::ocl::KernelSource_materialdefs_funcs_glass <<
 			slg::ocl::KernelSource_materialdefs_funcs_glossy2 <<
 			slg::ocl::KernelSource_materialdefs_funcs_glossycoating <<

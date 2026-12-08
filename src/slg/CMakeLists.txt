@@ -174,6 +174,7 @@ set(SLG_KERNELS
   ${PROJECT_SOURCE_DIR}/include/slg/materials/materialdefs_funcs_thinfilmcoating.cl
   ${PROJECT_SOURCE_DIR}/include/slg/materials/materialdefs_funcs_velvet.cl
   ${PROJECT_SOURCE_DIR}/include/slg/materials/materialdefs_funcs_disney.cl
+  ${PROJECT_SOURCE_DIR}/include/slg/materials/materialdefs_funcs_openpbr.cl
   ${PROJECT_SOURCE_DIR}/include/slg/materials/materialdefs_funcs_twosided.cl
   ${PROJECT_SOURCE_DIR}/include/slg/materials/material_funcs_evalops.cl
   ${PROJECT_SOURCE_DIR}/include/slg/materials/material_funcs.cl
@@ -575,6 +576,7 @@ set(SLG_KERNEL_SRCS
   ${generated_kernels_dir}/materialdefs_funcs_clearvol_kernel.cpp
   ${generated_kernels_dir}/materialdefs_funcs_cloth_kernel.cpp
   ${generated_kernels_dir}/materialdefs_funcs_disney_kernel.cpp
+  ${generated_kernels_dir}/materialdefs_funcs_openpbr_kernel.cpp
   ${generated_kernels_dir}/materialdefs_funcs_glass_kernel.cpp
   ${generated_kernels_dir}/materialdefs_funcs_glossy2_kernel.cpp
   ${generated_kernels_dir}/materialdefs_funcs_glossycoating_kernel.cpp

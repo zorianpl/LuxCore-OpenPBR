@@ -300,6 +300,15 @@ typedef struct {
 } TwoSidedParam;
 
 typedef struct {
+	unsigned int baseWeightTexIndex, baseColorTexIndex, baseMetalnessTexIndex, baseDiffuseRoughnessTexIndex;
+	unsigned int specWeightTexIndex, specColorTexIndex, specRoughnessTexIndex, specAnisotropyTexIndex, specIorTexIndex;
+	unsigned int sssWeightTexIndex, sssColorTexIndex;
+	unsigned int coatWeightTexIndex, coatColorTexIndex, coatRoughnessTexIndex, coatIorTexIndex, coatDarkeningTexIndex;
+	unsigned int fuzzWeightTexIndex, fuzzColorTexIndex, fuzzRoughnessTexIndex;
+	int thinWalled;
+} OpenPBRParam;
+
+typedef struct {
 	unsigned int sigmaATexIndex;
 } ClearVolumeParam;
 
@@ -387,6 +396,7 @@ typedef struct {
 		GlossyCoatingParam glossycoating;
 		DisneyParam disney;
 		TwoSidedParam twosided;
+		OpenPBRParam openpbr;
 		VolumeParam volume;
 	};
 } Material;

@@ -89,6 +89,28 @@ public:
 	virtual luxrays::PropertiesUPtr ToProperties(const ImageMapCache &imgMapCache,
 		const bool useRealFileName) const;
 
+	// Used by the GPU material compiler
+	TextureConstPtr GetBaseWeight() const { return BaseWeight; }
+	TextureConstPtr GetBaseColor() const { return BaseColor; }
+	TextureConstPtr GetBaseMetalness() const { return BaseMetalness; }
+	TextureConstPtr GetBaseDiffuseRoughness() const { return BaseDiffuseRoughness; }
+	TextureConstPtr GetSpecularWeight() const { return SpecularWeight; }
+	TextureConstPtr GetSpecularColor() const { return SpecularColor; }
+	TextureConstPtr GetSpecularRoughness() const { return SpecularRoughness; }
+	TextureConstPtr GetSpecularAnisotropy() const { return SpecularAnisotropy; }
+	TextureConstPtr GetSpecularIor() const { return SpecularIor; }
+	TextureConstPtr GetSubsurfaceWeight() const { return SubsurfaceWeight; }
+	TextureConstPtr GetSubsurfaceColor() const { return SubsurfaceColor; }
+	TextureConstPtr GetCoatWeight() const { return CoatWeight; }
+	TextureConstPtr GetCoatColor() const { return CoatColor; }
+	TextureConstPtr GetCoatRoughness() const { return CoatRoughness; }
+	TextureConstPtr GetCoatIor() const { return CoatIor; }
+	TextureConstPtr GetCoatDarkening() const { return CoatDarkening; }
+	TextureConstPtr GetFuzzWeight() const { return FuzzWeight; }
+	TextureConstPtr GetFuzzColor() const { return FuzzColor; }
+	TextureConstPtr GetFuzzRoughness() const { return FuzzRoughness; }
+	bool IsThinWalled() const { return thinWalled; }
+
 	// Per hit point evaluated parameters (public for the helper functions)
 	struct Params {
 		luxrays::Spectrum baseColor, specColor, sssColor, coatColor, fuzzColor;
