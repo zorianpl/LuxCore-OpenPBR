@@ -51,6 +51,7 @@
 #include "slg/materials/roughmattetranslucent.h"
 #include "slg/materials/velvet.h"
 #include "slg/materials/disney.h"
+#include "slg/materials/openpbr.h"
 #include "slg/materials/twosided.h"
 
 #include "slg/textures/texture.h"
@@ -689,6 +690,32 @@ MaterialUPtr Scene::CreateMaterial(
 			baseColor, subsurface, roughness, metallic,
 			specular, specularTint, clearcoat, clearcoatGloss, anisotropic,
 			sheen, sheenTint, filmAmount, filmThickness, filmIor
+		);
+	} else if (matType == "openpbr") {
+		// ASWF OpenPBR Surface (CPU only, see openpbr.h). Property names
+		// follow the SuperLuxCore fork.
+		mat = std::make_unique<OpenPBRMaterial>(
+			frontTransparencyTex, backTransparencyTex, emissionTex, bumpTex,
+			parseTex("baseweight", {1.f}),
+			parseTex("basecolor", {.8f, .8f, .8f}),
+			parseTex("basemetalness", {0.f}),
+			parseTex("basediffuseroughness", {0.f}),
+			parseTex("specularweight", {1.f}),
+			parseTex("specularcolor", {1.f, 1.f, 1.f}),
+			parseTex("specularroughness", {.3f}),
+			parseTex("specularanisotropy", {0.f}),
+			parseTex("specularior", {1.5f}),
+			parseTex("subsurfaceweight", {0.f}),
+			parseTex("subsurfacecolor", {.8f, .8f, .8f}),
+			parseTex("coatweight", {0.f}),
+			parseTex("coatcolor", {1.f, 1.f, 1.f}),
+			parseTex("coatroughness", {0.f}),
+			parseTex("coatior", {1.6f}),
+			parseTex("coatdarkening", {1.f}),
+			parseTex("fuzzweight", {0.f}),
+			parseTex("fuzzcolor", {1.f, 1.f, 1.f}),
+			parseTex("fuzzroughness", {.5f}),
+			parseBool("thinwalled", false)
 		);
 	} else if (matType == "twosided") {
 		MaterialConstRef frontMat = matDefs.GetMaterial(parseString("frontmaterial", "front"));

@@ -945,6 +945,8 @@ void CompiledScene::CompileMaterials() {
 					mat->disney.filmIorTexIndex = NULL_INDEX;
 				break;
 			}
+			case OPENPBR:
+				throw runtime_error("The OpenPBR material is not yet supported by the GPU render engines (material: " + m.GetName() + ")");
 			case TWOSIDED: {
 				auto& tsm = dynamic_cast<const TwoSidedMaterial &>(m);
 
