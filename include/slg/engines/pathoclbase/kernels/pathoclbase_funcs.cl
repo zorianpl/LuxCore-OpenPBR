@@ -156,11 +156,28 @@ OPENCL_FORCE_INLINE void GenerateEyePath(
 // Utility functions
 //------------------------------------------------------------------------------
 
+// World split: is the light visible to this kind of ray (diffuse, glossy, specular) ?
+OPENCL_FORCE_INLINE bool Light_IsVisibleRole(__global const LightSource* restrict lightSource,
+		const BSDFEvent event) {
+	// Same order as LightSource::IsVisibleRole(): mixed diffuse + glossy = diffuse
+	if (event & SPECULAR)
+		return (lightSource->roleVisibility & SPECULAR) != 0;
+	if (event & DIFFUSE)
+		return (lightSource->roleVisibility & DIFFUSE) != 0;
+	if (event & GLOSSY)
+		return (lightSource->roleVisibility & GLOSSY) != 0;
+	return (lightSource->roleVisibility & DIFFUSE) != 0;
+}
+
 OPENCL_FORCE_INLINE bool CheckDirectHitVisibilityFlags(__global const LightSource* restrict lightSource,
 		__global PathDepthInfo *depthInfo,
 		const BSDFEvent lastBSDFEvent) {
 	if (depthInfo->depth == 0)
-		return true;
+		return lightSource->isVisibleCamera;
+
+	// World split: the same role check as in DirectLight_BSDFSampling()
+	if (!Light_IsVisibleRole(lightSource, lastBSDFEvent))
+		return false;
 
 	if ((lastBSDFEvent & DIFFUSE) && (lightSource->visibility & DIFFUSE))
 		return true;
@@ -344,7 +361,9 @@ OPENCL_FORCE_INLINE bool DirectLight_BSDFSampling(
 			shadowRayDir, &event, &bsdfPdfW
 			MATERIALS_PARAM);
 
+	// World split: skip a light that is not visible to this kind of ray
 	if (Spectrum_IsBlack(bsdfEval) ||
+			!Light_IsVisibleRole(&lights[info->lightIndex], event) ||
 			(taskConfig->pathTracer.hybridBackForward.enabled &&
 			EyePathInfo_IsCausticPathWithEvent(pathInfo, event,
 				BSDF_GetGlossiness(bsdf MATERIALS_PARAM),

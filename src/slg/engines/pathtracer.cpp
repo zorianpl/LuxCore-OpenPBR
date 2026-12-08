@@ -185,7 +185,8 @@ PathTracer::DirectLightResult PathTracer::DirectLightSampling(
 				}
 				verify (!bsdfEval.IsNaN() && !bsdfEval.IsInf());
 
-				if (!bsdfEval.Black() &&
+				// World split: skip a light that is not visible to this kind of ray
+				if (!bsdfEval.Black() && light->IsVisibleRole(event) &&
 						(!hybridBackForwardEnable ||
 						!pathInfo.IsCausticPath(event, bsdf.GetGlossiness(), hybridBackForwardGlossinessThreshold))) {
 					verify (!isnan(bsdfPdfW) && !isinf(bsdfPdfW));
@@ -261,7 +262,11 @@ PathTracer::DirectLightResult PathTracer::DirectLightSampling(
 bool PathTracer::CheckDirectHitVisibilityFlags(LightSourceConstRef lightSource, const PathDepthInfo &depthInfo,
 		const BSDFEvent lastBSDFEvent) const {
 	if (depthInfo.depth == 0)
-		return true;
+		return lightSource.IsVisibleCamera();
+
+	// World split: the same role check as in DirectLightSampling()
+	if (!lightSource.IsVisibleRole(lastBSDFEvent))
+		return false;
 
 	if ((lastBSDFEvent & DIFFUSE) && lightSource.IsVisibleIndirectDiffuse())
 		return true;

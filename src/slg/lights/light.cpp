@@ -59,6 +59,8 @@ string LightSource::LightSourceType2String(const LightSourceType type) {
 		case TYPE_SHARPDISTANT: return "SHARPDISTANT";
 		case TYPE_DISTANT: return "DISTANT";
 		case TYPE_IL_SKY2: return "SKY2";
+		case TYPE_IL_SKY3: return "SKY3";
+		case TYPE_SUN3: return "SUN3";
 		case TYPE_LASER: return "LASER";
 		case TYPE_SPHERE: return "SPHERE";
 		case TYPE_MAPSPHERE: return "MAPSPHERE";
@@ -106,7 +108,11 @@ PropertiesUPtr InfiniteLightSource::ToProperties(const ImageMapCache &imgMapCach
 	props << NotIntersectableLightSource::ToProperties(imgMapCache, useRealFileName) <<
 			Property(prefix + ".visibility.indirect.diffuse.enable")(isVisibleIndirectDiffuse) <<
 			Property(prefix + ".visibility.indirect.glossy.enable")(isVisibleIndirectGlossy) <<
-			Property(prefix + ".visibility.indirect.specular.enable")(isVisibleIndirectSpecular);
+			Property(prefix + ".visibility.indirect.specular.enable")(isVisibleIndirectSpecular) <<
+			Property(prefix + ".visibility.camera.enable")(isVisibleCamera) <<
+			Property(prefix + ".visibility.diffuse.enable")(isVisibleRoleDiffuse) <<
+			Property(prefix + ".visibility.glossy.enable")(isVisibleRoleGlossy) <<
+			Property(prefix + ".visibility.specular.enable")(isVisibleRoleSpecular);
 	return props_ptr;
 }
 

@@ -50,7 +50,7 @@ class Volume;
 typedef enum {
 	TYPE_IL, TYPE_IL_SKY, TYPE_SUN, TYPE_TRIANGLE, TYPE_POINT, TYPE_MAPPOINT,
 	TYPE_SPOT, TYPE_PROJECTION, TYPE_IL_CONSTANT, TYPE_SHARPDISTANT, TYPE_DISTANT,
-	TYPE_IL_SKY2, TYPE_LASER, TYPE_SPHERE, TYPE_MAPSPHERE,
+	TYPE_IL_SKY2, TYPE_LASER, TYPE_SPHERE, TYPE_MAPSPHERE, TYPE_IL_SKY3, TYPE_SUN3,
 	LIGHT_SOURCE_TYPE_COUNT
 } LightSourceType;
 
@@ -86,6 +86,26 @@ public:
 	virtual bool IsVisibleIndirectDiffuse() const = 0;
 	virtual bool IsVisibleIndirectGlossy() const = 0;
 	virtual bool IsVisibleIndirectSpecular() const = 0;
+
+	// World split (Cycles-like ray visibility). Unlike the indirect flags above
+	// (which only gate direct hits), these roles gate both direct light sampling
+	// and direct hits, so N lights with disjoint roles sum up exactly to one.
+	virtual bool IsVisibleCamera() const { return true; }
+	virtual bool IsVisibleRoleDiffuse() const { return true; }
+	virtual bool IsVisibleRoleGlossy() const { return true; }
+	virtual bool IsVisibleRoleSpecular() const { return true; }
+	// A mixed event (e.g. diffuse + glossy BSDF evaluated for direct light
+	// sampling) counts as diffuse: the main shading of such materials is
+	// lit by the "lighting" role. Sampled glossy rays still see the glossy role.
+	bool IsVisibleRole(const BSDFEvent event) const {
+		if (event & SPECULAR)
+			return IsVisibleRoleSpecular();
+		if (event & DIFFUSE)
+			return IsVisibleRoleDiffuse();
+		if (event & GLOSSY)
+			return IsVisibleRoleGlossy();
+		return IsVisibleRoleDiffuse();
+	}
 
 	// Emits particle from the light
 	virtual luxrays::Spectrum Emit(SceneConstRef scene,
@@ -195,10 +215,27 @@ protected:
 class InfiniteLightSource : public NotIntersectableLightSource {
 public:
 	InfiniteLightSource() : isVisibleIndirectDiffuse(true),
-		isVisibleIndirectGlossy(true), isVisibleIndirectSpecular(true) { }
+		isVisibleIndirectGlossy(true), isVisibleIndirectSpecular(true),
+		isVisibleCamera(true), isVisibleRoleDiffuse(true),
+		isVisibleRoleGlossy(true), isVisibleRoleSpecular(true) { }
 	virtual ~InfiniteLightSource() { }
 
 	virtual bool IsInfinite() const { return true; }
+
+	// A light that is not visible to diffuse and glossy rays can only be seen
+	// by direct hits, so do not waste direct light samples on it
+	virtual bool IsDirectLightSamplingEnabled() const { return isVisibleRoleDiffuse || isVisibleRoleGlossy; }
+
+	void SetCameraVisibility(const bool visible) { isVisibleCamera = visible; }
+	void SetRoleVisibility(const bool diffuse, const bool glossy, const bool specular) {
+		isVisibleRoleDiffuse = diffuse;
+		isVisibleRoleGlossy = glossy;
+		isVisibleRoleSpecular = specular;
+	}
+	virtual bool IsVisibleCamera() const { return isVisibleCamera; }
+	virtual bool IsVisibleRoleDiffuse() const { return isVisibleRoleDiffuse; }
+	virtual bool IsVisibleRoleGlossy() const { return isVisibleRoleGlossy; }
+	virtual bool IsVisibleRoleSpecular() const { return isVisibleRoleSpecular; }
 
 	void SetIndirectDiffuseVisibility(const bool visible) { isVisibleIndirectDiffuse = visible; }
 	void SetIndirectGlossyVisibility(const bool visible) { isVisibleIndirectGlossy = visible; }
@@ -214,6 +251,7 @@ public:
 
 protected:
 	bool isVisibleIndirectDiffuse, isVisibleIndirectGlossy, isVisibleIndirectSpecular;
+	bool isVisibleCamera, isVisibleRoleDiffuse, isVisibleRoleGlossy, isVisibleRoleSpecular;
 };
 
 //------------------------------------------------------------------------------
